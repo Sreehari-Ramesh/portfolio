@@ -18,6 +18,23 @@ export const facts: { term: string; detail: string }[] = [
   { term: 'Background', detail: "Master's in Physics, with published research" },
 ]
 
+// The About story, told in order: now, how I got here, what I build on my own.
+// In each paragraph the `lead` opens it in brighter text.
+export const about: { lead: string; text: string }[] = [
+  {
+    lead: "I'm an AI/ML engineer at Cyber Core Technology in Abu Dhabi.",
+    text: 'I build agentic AI products and the platform under them: multi-agent workflows that run business processes end to end, retrieval that answers from company documents and cites them, and the deployment, evaluation and guardrails that keep it all dependable once real people use it.',
+  },
+  {
+    lead: 'I came to AI through physics.',
+    text: "After a Master's in Physics and some published research, I started in data analysis in 2023, then spent two years at Innoneur in Trivandrum moving from data engineering to core developer on its AI platform. At White Paper Alliance in Dubai I shipped GenAI that people relied on daily: assistants that handled most onboarding and support conversations, and a Text-to-SQL agent that cut manual reporting by about 70%.",
+  },
+  {
+    lead: 'Outside work I build for the hard constraints.',
+    text: 'Loomin-Docs is a shared editor whose AI runs fully offline for teams that cannot use the cloud. Prompt2Present turns a short brief into a deck you can keep editing. Other projects are agents that book trips, agents that audit websites, and a cricket expert that answers from match data.',
+  },
+]
+
 // Each word lists the words it "attends" to most, from 0 to 1.
 export const statement = {
   text: 'Good AI systems work like a team: models that reason, tools that act, retrieval that grounds each answer, and people who check the work.',

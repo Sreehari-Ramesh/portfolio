@@ -1,5 +1,5 @@
 /* Dark-tech system: near-black ground, tonal panels, hairline borders and a
-   single signal-red accent. Display in Space Grotesk, body in IBM Plex Sans,
+   single signal-red accent. Display in Newsreader, body in Instrument Sans,
    labels and figures in IBM Plex Mono. */
 
 :root {
@@ -20,14 +20,46 @@
   /* errors use amber so they never read as the accent */
   --error: #f5a524;
 
-  --display: 'Space Grotesk', system-ui, sans-serif;
-  --body: 'IBM Plex Sans', system-ui, sans-serif;
+  --display: 'Newsreader', Georgia, serif;
+  --body: 'Instrument Sans', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   --gutter: clamp(1rem, 4vw, 3rem);
   --indent: clamp(1.75rem, 5vw, 4rem);
   --radius: 10px;
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* theme-dependent details that used to be hard-coded */
+  --dot-rgb: 247, 247, 248;
+  --nav-bg: rgba(14, 15, 17, 0.82);
+  --hover-border: rgba(255, 255, 255, 0.24);
+  --on-accent: var(--ground);
+  --accent-hover: #f56d73;
+}
+
+/* light theme: warm off-white paper, the same red slightly deepened so it
+   keeps its contrast on a pale ground */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --ground: #f6f6f3;
+  --panel: #ffffff;
+  --panel-2: #fbfbf9;
+  --hover: #ecece8;
+  --ink: #121316;
+  --ink-2: #474c55;
+  --muted: #676d78;
+  --line: rgba(18, 19, 22, 0.09);
+  --line-strong: rgba(18, 19, 22, 0.18);
+  --accent: #d6343c;
+  --accent-rgb: 214, 52, 60;
+  --error: #b45309;
+
+  --dot-rgb: 18, 19, 22;
+  --nav-bg: rgba(255, 255, 255, 0.82);
+  --hover-border: rgba(18, 19, 22, 0.3);
+  --on-accent: #ffffff;
+  --accent-hover: #c02a32;
 }
 
 * {
@@ -37,7 +69,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 4.5rem;
+  scroll-padding-top: 5.5rem;
 }
 
 body {
@@ -84,7 +116,7 @@ button {
   padding: 0.5rem 0.9rem;
   border-radius: 6px;
   background: var(--accent);
-  color: var(--ground);
+  color: var(--on-accent);
 }
 .skip:focus {
   top: 1rem;
@@ -143,24 +175,24 @@ button {
   border-radius: 50%;
   background: var(--accent);
 }
+/* the click ripple: invisible until a click places it and plays it once */
 .cursor-ring {
-  border: 1px solid rgba(247, 247, 248, 0.45);
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
   border-radius: 50%;
-  transition: border-color 0.2s, border-radius 0.2s, background 0.2s;
-}
-.cursor-ring.on-target {
-  border-color: var(--accent);
-  border-radius: 8px;
-  background: rgba(var(--accent-rgb), 0.06);
+  opacity: 0;
 }
 .cursor-ring.pulse {
   animation: ring-pulse 0.45s ease-out;
 }
 @keyframes ring-pulse {
   from {
+    opacity: 1;
     box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.5);
   }
   to {
+    opacity: 1;
     box-shadow: 0 0 0 14px rgba(var(--accent-rgb), 0);
   }
 }
@@ -181,34 +213,64 @@ button {
 
 /* ---------- nav ---------- */
 
+/* a floating bar: avatar and name, the sections, then the theme switch */
 .nav {
   position: fixed;
-  inset: 0 0 auto;
+  inset: 0.85rem 0 auto;
   z-index: 10;
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
+  padding-inline: var(--gutter);
+  pointer-events: none;
+}
+.nav-bar {
+  display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 0.85rem var(--gutter);
-  background: rgba(8, 9, 10, 0.92);
-  border-bottom: 1px solid var(--line);
+  gap: 0.9rem;
+  max-width: 100%;
+  padding: 0.4rem 0.45rem 0.4rem 0.4rem;
+  background: var(--nav-bg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  pointer-events: auto;
 }
 .nav a {
   text-decoration: none;
 }
-.mark {
+.nav-home {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.nav-home img {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid var(--line-strong);
+}
+.nav-name {
   font-family: var(--display);
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
   color: var(--ink);
   white-space: nowrap;
 }
+.nav-sep {
+  width: 1px;
+  height: 1.1rem;
+  background: var(--line-strong);
+}
 .nav nav {
   display: flex;
-  gap: clamp(0.8rem, 2.5vw, 1.75rem);
+  gap: clamp(0.7rem, 1.8vw, 1.3rem);
   font-size: 0.8125rem;
 }
 .nav nav a {
   position: relative;
+  white-space: nowrap;
   transition: color 0.15s;
 }
 .nav nav a:hover,
@@ -219,12 +281,32 @@ button {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: -0.5rem;
+  bottom: -0.45rem;
   width: 4px;
   height: 4px;
   margin-left: -2px;
   border-radius: 50%;
   background: var(--accent);
+}
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  color: var(--ink-2);
+  transition: color 0.15s, background 0.15s;
+}
+.theme-toggle:hover {
+  color: var(--accent);
+  background: var(--hover);
+}
+.theme-toggle svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* ---------- buttons ---------- */
@@ -242,17 +324,17 @@ button {
 }
 .btn:hover {
   background: var(--hover);
-  border-color: rgba(255, 255, 255, 0.24);
+  border-color: var(--hover-border);
 }
 .btn.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--ground);
+  color: var(--on-accent);
   box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.35), 0 0 24px rgba(var(--accent-rgb), 0.25);
 }
 .btn.primary:hover {
-  background: #f56d73;
-  border-color: #f56d73;
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 /* ---------- hero ---------- */
@@ -308,16 +390,19 @@ button {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 0.2rem;
-  font-size: 0.8125rem;
-  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.status + .kicker {
+  margin-top: 0.25rem;
 }
 .hero h1 {
   margin-top: 1.75rem;
   font-family: var(--display);
   font-size: clamp(2.4rem, 5vw, 4rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   line-height: 1.05;
   color: var(--ink);
 }
@@ -352,6 +437,7 @@ button {
 }
 .stream .mark {
   color: var(--accent);
+  white-space: nowrap;
 }
 .caret {
   display: inline-block;
@@ -398,13 +484,28 @@ button {
   border-top: 1px solid var(--line);
 }
 
+/* section number and label, sitting just above each heading */
+.eyebrow,
+.contact-kicker {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.eyebrow {
+  margin-bottom: 0.6rem;
+}
+.idx {
+  color: var(--accent);
+}
+
 h2 {
   position: relative;
   margin-bottom: 0.9rem;
   font-family: var(--display);
   font-size: clamp(1.75rem, 3.5vw, 2.5rem);
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  font-weight: 500;
+  letter-spacing: -0.0125em;
   line-height: 1.1;
   color: var(--ink);
 }
@@ -462,8 +563,8 @@ h2 {
 .project-row h3 {
   font-family: var(--display);
   font-size: 1.375rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   line-height: 1.2;
   color: var(--ink);
 }
@@ -621,8 +722,8 @@ h2 {
 .entry-main h3 {
   font-family: var(--display);
   font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-weight: 500;
+  letter-spacing: -0.0075em;
   line-height: 1.2;
   color: var(--ink);
 }
@@ -636,11 +737,15 @@ h2 {
   color: var(--ink);
 }
 
+.results-toggle {
+  margin-top: 0.6rem;
+}
+
 /* results read as one plain list for every company */
 .results {
   list-style: none;
   padding: 0;
-  margin-top: 0.9rem;
+  margin-top: 0.35rem;
   max-width: 62ch;
 }
 .results li {
@@ -665,22 +770,38 @@ h2 {
   color: var(--ink);
 }
 
-/* ---------- approach ---------- */
+/* ---------- about ---------- */
 
-
+/* the interactive statement and quick facts on one side, the story on the
+   other */
 .about-grid {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   gap: 2.5rem var(--gutter);
   align-items: start;
+  margin-top: 2.25rem;
 }
-.statement-wrap {
-  grid-column: 1 / span 7;
+.about-side {
+  grid-column: 1 / span 5;
 }
 .statement {
-  max-width: 40ch;
-  font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+  max-width: 34ch;
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--accent);
+  font-size: clamp(1.1rem, 1.6vw, 1.3rem);
   line-height: 1.5;
+  color: var(--ink);
+}
+.story-text {
+  grid-column: 7 / span 6;
+  display: grid;
+  gap: 1.15rem;
+  max-width: 60ch;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.story-text strong {
+  font-weight: 500;
   color: var(--ink);
 }
 .attention .tok {
@@ -695,7 +816,7 @@ h2 {
   box-shadow: inset 0 -2px 0 var(--accent);
 }
 .facts {
-  grid-column: 9 / span 4;
+  margin-top: 2rem;
   border-top: 1px solid var(--line);
 }
 .facts > div {
@@ -713,6 +834,8 @@ h2 {
   color: var(--ink);
 }
 
+/* ---------- approach ---------- */
+
 /* a 1px gap over a line-coloured background draws the cell borders */
 .principles,
 .tool-groups {
@@ -727,7 +850,6 @@ h2 {
 }
 .principles {
   grid-template-columns: repeat(4, 1fr);
-  margin-top: 3rem;
 }
 .principles li {
   padding: 1.35rem;
@@ -736,7 +858,7 @@ h2 {
 .principles h3 {
   font-family: var(--display);
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink);
 }
 .principles p {
@@ -831,7 +953,7 @@ h2 {
 .tool-groups dt {
   font-family: var(--display);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink);
 }
 .tool-groups dd {
@@ -849,9 +971,6 @@ h2 {
   padding-block: clamp(6rem, 16vh, 10rem) clamp(4rem, 10vh, 6rem);
 }
 .contact-kicker {
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  color: var(--muted);
   margin-bottom: 1.5rem;
 }
 .contact-title {
@@ -860,8 +979,8 @@ h2 {
   margin: 0;
   max-width: none;
   font-size: clamp(3rem, 9vw, 7.5rem);
-  font-weight: 600;
-  letter-spacing: -0.045em;
+  font-weight: 500;
+  letter-spacing: -0.03em;
   line-height: 0.95;
 }
 .contact-title .mark {
@@ -987,9 +1106,9 @@ h2 {
 }
 .form-error {
   padding: 0.65rem 0.85rem;
-  border: 1px solid rgba(245, 165, 36, 0.3);
+  border: 1px solid color-mix(in srgb, var(--error) 35%, transparent);
   border-radius: 6px;
-  background: rgba(245, 165, 36, 0.08);
+  background: color-mix(in srgb, var(--error) 9%, transparent);
 }
 .contact-form .btn {
   justify-self: start;
@@ -1011,7 +1130,7 @@ h2 {
   gap: 0.6rem;
   font-family: var(--display);
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink);
 }
 .form-done h3:focus {
@@ -1049,9 +1168,24 @@ h2 {
   }
   .row-head,
   .row-body,
-  .statement-wrap,
-  .facts {
+  .about-side,
+  .story-text {
     grid-column: 1 / -1;
+  }
+  .nav-name {
+    display: none;
+  }
+  /* on one column the story follows the quote, and the facts close it */
+  .about-side {
+    display: contents;
+  }
+  .about-grid > * ,
+  .about-side > * {
+    grid-column: 1 / -1;
+  }
+  .about-side .facts {
+    order: 2;
+    margin-top: 0;
   }
   .principles,
   .tool-groups {
@@ -1077,6 +1211,9 @@ h2 {
   .nav nav a[href='#approach'],
   .nav nav a[href='#stack'] {
     display: none;
+  }
+  .nav-bar {
+    gap: 0.65rem;
   }
   .principles,
   .tool-groups {

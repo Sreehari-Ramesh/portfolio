@@ -6,16 +6,18 @@ import DotField from './components/DotField'
 import Project from './components/Project'
 import SocialLinks from './components/SocialLinks'
 import StreamText from './components/StreamText'
+import ThemeToggle from './components/ThemeToggle'
 import Timeline from './components/Timeline'
 import ToolRibbons from './components/ToolRibbons'
-import { earlier, experience, facts, featured, principles, profile, stack, statement } from './data'
+import { about, earlier, experience, facts, featured, principles, profile, stack, statement } from './data'
 
-const GREETING = `Hi, I'm ${profile.name}.`
+const GREETING = `Hi, I’m ${profile.name}.`
 const TAGLINE = 'I build AI agents that reason, retrieve and work together.'
 const SUBLINE =
   'Three years shipping GenAI to production: multi-agent systems, retrieval pipelines and the backends that run them.'
 
 const SECTIONS = [
+  { id: 'about', label: 'About' },
   { id: 'work', label: 'Work' },
   { id: 'experience', label: 'Experience' },
   { id: 'approach', label: 'Approach' },
@@ -75,6 +77,18 @@ function useSignalPath() {
   return { path, current }
 }
 
+// Each section opens with its number and a short label above the heading
+function SectionHead({ n, label, title }: { n: number; label: string; title: string }) {
+  return (
+    <>
+      <p className="eyebrow" aria-hidden="true">
+        <span className="idx">{String(n).padStart(2, '0')}</span> · {label}
+      </p>
+      <h2 className="node">{title}</h2>
+    </>
+  )
+}
+
 // "Start a conversation" brings the form into view and focuses its first field
 function startConversation() {
   const form = document.getElementById('message')
@@ -90,21 +104,27 @@ export default function App() {
     <>
       <DotField />
       <Cursor />
-      <a className="skip" href="#work">
-        Skip to work
+      <a className="skip" href="#about">
+        Skip to content
       </a>
 
       <header className="nav">
-        <a href="#top" className="mark">
-          {profile.name}
-        </a>
-        <nav aria-label="Sections">
-          {SECTIONS.map((s) => (
-            <a key={s.id} href={`#${s.id}`} aria-current={current === s.id ? 'true' : undefined}>
-              {s.label}
-            </a>
-          ))}
-        </nav>
+        <div className="nav-bar">
+          <a href="#top" className="nav-home" aria-label={`${profile.name}, back to top`}>
+            <img src="./portrait.png" width={28} height={28} alt="" />
+            <span className="nav-name">{profile.name}</span>
+          </a>
+          <span className="nav-sep" aria-hidden="true" />
+          <nav aria-label="Sections">
+            {SECTIONS.map((s) => (
+              <a key={s.id} href={`#${s.id}`} aria-current={current === s.id ? 'true' : undefined}>
+                {s.label}
+              </a>
+            ))}
+          </nav>
+          <span className="nav-sep" aria-hidden="true" />
+          <ThemeToggle />
+        </div>
       </header>
 
       <main>
@@ -120,12 +140,12 @@ export default function App() {
                   alt={`Illustrated portrait of ${profile.name}`}
                 />
                 <div>
-                  <p className="kicker">
-                    {profile.role}, {profile.location}
-                  </p>
                   <p className="status">
                     <span className="live-dot" aria-hidden="true" />
-                    Open to AI engineering roles
+                    {experience[0].role} at {experience[0].org}
+                  </p>
+                  <p className="kicker">
+                    {experience[0].place}, {profile.location}
                   </p>
                 </div>
               </div>
@@ -149,8 +169,32 @@ export default function App() {
             <span className="path-fill" />
           </span>
 
+          <section id="about" className="about">
+            <SectionHead n={1} label="about" title="The short version" />
+            <div className="about-grid">
+              <div className="about-side">
+                <AttentionText text={statement.text} links={statement.links} />
+                <dl className="facts">
+                  {facts.map((f) => (
+                    <div key={f.term}>
+                      <dt>{f.term}</dt>
+                      <dd>{f.detail}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+              <div className="story-text">
+                {about.map((p) => (
+                  <p key={p.lead}>
+                    <strong>{p.lead}</strong> {p.text}
+                  </p>
+                ))}
+              </div>
+            </div>
+          </section>
+
           <section id="work" className="work">
-            <h2 className="node">Selected work</h2>
+            <SectionHead n={2} label="work" title="Selected work" />
             <p className="section-lede">
               Four systems I've built: offline document AI, agents that book trips, an AI
               presentation studio, and a database you can question in plain language.
@@ -187,28 +231,16 @@ export default function App() {
           </section>
 
           <section id="experience" className="experience">
-            <h2 className="node">Experience</h2>
+            <SectionHead n={3} label="experience" title="Where I've built" />
             <p className="section-lede">
               Three years building AI in production, and what it changed at each place.
             </p>
             <Timeline roles={experience} />
           </section>
 
-          <section id="approach" className="about">
-            <h2 className="node">How I build</h2>
-            <div className="about-grid">
-              <div className="statement-wrap">
-                <AttentionText text={statement.text} links={statement.links} />
-              </div>
-              <dl className="facts">
-                {facts.map((f) => (
-                  <div key={f.term}>
-                    <dt>{f.term}</dt>
-                    <dd>{f.detail}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+          <section id="approach" className="approach">
+            <SectionHead n={4} label="approach" title="How I build" />
+            <p className="section-lede">Four rules every system I ship has to meet.</p>
             <ul className="principles">
               {principles.map((p) => (
                 <li key={p.title}>
@@ -220,7 +252,7 @@ export default function App() {
           </section>
 
           <section id="stack" className="stack-section">
-            <h2 className="node">What I work with</h2>
+            <SectionHead n={5} label="stack" title="What I work with" />
             <p className="section-lede">
               The frameworks, models and infrastructure I use to build, test and ship AI
               systems.
@@ -229,7 +261,9 @@ export default function App() {
           </section>
 
           <section id="contact" className="contact">
-            <p className="contact-kicker">get in touch</p>
+            <p className="contact-kicker">
+              <span className="idx">06</span> · get in touch
+            </p>
             <h2 className="node end contact-title">
               Let's work <span className="line">
                 <span className="mark">together</span>.
